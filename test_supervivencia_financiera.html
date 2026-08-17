@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Supervivencia Financiera — El Interés Compuesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0e13;
+    --panel: #121821;
+    --panel-2: #171f2b;
+    --line: #232d3a;
+    --text: #e9eef4;
+    --muted: #8a97a8;
+    --frost: #7dd3fc;
+    --danger: #ff5a5f;
+    --danger-dim: #4a2226;
+    --amber: #f5b942;
+    --amber-dim: #4a3a1a;
+    --gold: #f2c94c;
+    --success: #4ade80;
+    --radius: 14px;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Bebas Neue', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(125,211,252,0.06), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(245,185,66,0.05), transparent 50%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+    line-height: 1.5;
+  }
+
+  .wrap{ max-width: 640px; margin: 0 auto; }
+
+  /* ---------- HEADER ---------- */
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--frost);
+    text-transform: uppercase;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom: 14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px; height:7px; border-radius:50%;
+    background: var(--frost);
+    box-shadow: 0 0 8px var(--frost);
+  }
+
+  h1{
+    font-family: var(--display);
+    font-size: clamp(38px, 8vw, 54px);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  h1 span{ color: var(--frost); }
+
+  .intro{
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 54ch;
+    margin-bottom: 28px;
+  }
+  .intro strong{ color: var(--text); font-weight: 700; }
+
+  /* ---------- SNOWBALL METER (signature element) ---------- */
+  .meter-row{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    margin-bottom: 34px;
+  }
+  .meter-track{
+    flex: 1;
+    height: 10px;
+    background: var(--panel-2);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--line);
+  }
+  .meter-fill{
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--frost), var(--amber));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .meter-label{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .meter-label b{ color: var(--text); }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .qnum{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--frost);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  .qtext{
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+
+  .options{
+    display:flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap: 12px;
+    text-align:left;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-family: var(--body);
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .opt:hover{ border-color: var(--frost); }
+  .opt:active{ transform: scale(0.99); }
+
+  .opt-letter{
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    width: 24px; height: 24px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink: 0;
+  }
+
+  .opt.selected{
+    border-color: var(--frost);
+    background: rgba(125,211,252,0.08);
+  }
+  .opt.selected .opt-letter{
+    background: var(--frost);
+    color: #06131c;
+    border-color: var(--frost);
+  }
+
+  .nav-row{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap: 12px;
+  }
+
+  button.primary{
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--frost);
+    color: #06131c;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  button.primary:disabled{
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  button.primary:not(:disabled):hover{ opacity: 0.88; }
+  button.primary:not(:disabled):active{ transform: scale(0.97); }
+
+  button.ghost{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 12px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  button.ghost:hover{ color: var(--text); border-color: var(--muted); }
+
+  /* ---------- RESULT SCREEN ---------- */
+  #result{ display:none; }
+
+  .score-block{
+    text-align:center;
+    padding: 36px 20px 30px;
+  }
+
+  .score-ring{
+    width: 148px; height: 148px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    position: relative;
+    border: 3px solid var(--line);
+  }
+  .score-ring .num{
+    font-family: var(--display);
+    font-size: 52px;
+    line-height: 1;
+  }
+  .score-ring .den{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    position:absolute;
+    bottom: 22px;
+  }
+
+  .level-tag{
+    display:inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .level-title{
+    font-family: var(--display);
+    font-size: 40px;
+    letter-spacing: 0.01em;
+    margin-bottom: 8px;
+  }
+
+  .level-desc{
+    color: var(--muted);
+    font-size: 14.5px;
+    max-width: 48ch;
+    margin: 0 auto;
+  }
+
+  /* level color states */
+  .state-victim .score-ring{ border-color: var(--danger); }
+  .state-victim .num{ color: var(--danger); }
+  .state-victim .level-tag{ background: var(--danger-dim); color: var(--danger); }
+  .state-victim .level-title{ color: var(--danger); }
+
+  .state-survivor .score-ring{ border-color: var(--amber); }
+  .state-survivor .num{ color: var(--amber); }
+  .state-survivor .level-tag{ background: var(--amber-dim); color: var(--amber); }
+  .state-survivor .level-title{ color: var(--amber); }
+
+  .state-master .score-ring{ border-color: var(--gold); box-shadow: 0 0 30px rgba(242,201,76,0.25); }
+  .state-master .num{ color: var(--gold); }
+  .state-master .level-tag{ background: #4a3f18; color: var(--gold); }
+  .state-master .level-title{ color: var(--gold); }
+
+  .advice-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .advice-card h3{
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--frost);
+    margin-bottom: 14px;
+  }
+  .advice-card ul{ list-style:none; display:flex; flex-direction:column; gap:11px; }
+  .advice-card li{
+    display:flex; gap: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .advice-card li::before{
+    content: "→";
+    color: var(--frost);
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+
+  /* review accordion */
+  .review-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .review-card h3{
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .review-item{
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  .review-item:first-of-type{ border-top:none; padding-top:0; }
+  .review-q{
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display:flex;
+    gap: 8px;
+    align-items:flex-start;
+  }
+  .review-flag{
+    flex-shrink:0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 5px;
+    margin-top: 2px;
+  }
+  .flag-correct{ background: rgba(74,222,128,0.12); color: var(--success); }
+  .flag-wrong{ background: rgba(255,90,95,0.12); color: var(--danger); }
+  .review-why{
+    font-size: 13px;
+    color: var(--muted);
+    padding-left: 42px;
+  }
+
+  /* next steps */
+  .next-steps{
+    background: linear-gradient(135deg, rgba(125,211,252,0.06), rgba(242,201,76,0.05));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    text-align:center;
+  }
+  .next-steps .eyebrow{ justify-content:center; margin-bottom: 10px; }
+  .next-steps h3{
+    font-family: var(--display);
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .next-steps p{ color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+
+  .restart-row{ text-align:center; margin-top: 22px; }
+
+  footer{
+    text-align:center;
+    margin-top: 40px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #4a5568;
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 420px){
+    .card{ padding: 22px 18px; }
+    .qtext{ font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="eyebrow">Entrenamiento Económico #2</div>
+  <h1>Test de <span>Supervivencia</span><br>Financiera</h1>
+  <p class="intro">
+    Estamos a las puertas de 2026 y no todos van a sobrevivir a la próxima crisis financiera con el mismo patrimonio con el que entraron.
+    <strong>La diferencia no la marca cuánto ganas, sino si entiendes la fórmula que multiplica tu deuda —o tu riqueza— mientras duermes.</strong>
+    Cinco preguntas. Sin medias tintas. Responde con honestidad: tu cartera de 2026 depende de esto.
+  </p>
+
+  <div id="quiz">
+    <div class="meter-row">
+      <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="meter-label" id="meterLabel"><b>0</b>/5</div>
+    </div>
+
+    <div class="card">
+      <div class="qnum" id="qnum">PREGUNTA 1 DE 5</div>
+      <div class="qtext" id="qtext"></div>
+      <div class="options" id="options"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="ghost" id="prevBtn">← Anterior</button>
+      <button class="primary" id="nextBtn" disabled>Siguiente</button>
+    </div>
+  </div>
+
+  <div id="result">
+    <div class="card score-block" id="scoreBlock">
+      <div class="score-ring">
+        <span class="num" id="scoreNum">0</span>
+        <span class="den">/ 5 ACIERTOS</span>
+      </div>
+      <div class="level-tag" id="levelTag">NIVEL</div>
+      <div class="level-title" id="levelTitle">—</div>
+      <p class="level-desc" id="levelDesc"></p>
+    </div>
+
+    <div class="advice-card">
+      <h3>Tu plan de acción inmediato</h3>
+      <ul id="adviceList"></ul>
+    </div>
+
+    <div class="review-card">
+      <h3>Revisión de respuestas</h3>
+      <div id="reviewList"></div>
+    </div>
+
+    <div class="restart-row">
+      <button class="ghost" id="restartBtn">↺ Repetir el test</button>
+    </div>
+
+    <div class="next-steps" style="margin-top:20px;">
+      <div class="eyebrow">Próximos pasos</div>
+      <h3>El Quiz del PIB llega el viernes</h3>
+      <p>Entrenamiento Económico #3: el número que decide si un país crece… o colapsa.</p>
+      <p>Guarda tu resultado y prepárate para la próxima ronda.</p>
+    </div>
+  </div>
+
+  <footer>SUPERVIVENCIA FINANCIERA · EDICIÓN 2026</footer>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "¿Qué es en esencia el interés compuesto?",
+    options: [
+      "Un cargo fijo que el banco cobra una sola vez sobre el préstamo original.",
+      "Un interés que se calcula únicamente sobre el capital inicial, sin importar el tiempo.",
+      "Un interés que se calcula sobre el capital MÁS los intereses ya acumulados anteriormente."
+    ],
+    correct: 2,
+    why: "El interés compuesto se recalcula sobre el saldo total —capital más intereses previos—, por eso se le llama 'interés sobre interés'. Es la base del efecto bola de nieve."
+  },
+  {
+    q: "Tienes una deuda de $2,000. ¿Cuál es la diferencia clave entre interés simple e interés compuesto en ese saldo?",
+    options: [
+      "El interés simple siempre es más alto porque se paga de inmediato.",
+      "El interés simple crece de forma lineal (misma cantidad cada periodo); el compuesto crece de forma exponencial porque se acumula sobre sí mismo.",
+      "No hay ninguna diferencia real, son solo dos nombres distintos para lo mismo."
+    ],
+    correct: 1,
+    why: "El interés simple suma una cantidad fija cada periodo (crecimiento lineal). El interés compuesto multiplica el saldo completo cada periodo (crecimiento exponencial), por eso se acelera con el tiempo."
+  },
+  {
+    q: "Pagas religiosamente el 'pago mínimo' de tu tarjeta de crédito cada mes. ¿Qué está pasando realmente con tu deuda?",
+    options: [
+      "La deuda disminuye de forma constante y saludable mes a mes.",
+      "La deuda se mantiene casi congelada, porque el pago mínimo cubre mayormente los intereses y casi nada del capital.",
+      "La deuda se elimina automáticamente en un plazo fijo de 24 meses."
+    ],
+    correct: 1,
+    why: "La mayoría de los pagos mínimos están diseñados para cubrir sobre todo los intereses generados. El capital real casi no se mueve, por eso la deuda puede tardar años en desaparecer."
+  },
+  {
+    q: "En el interés compuesto, ¿cuál es el factor que más amplifica su efecto, tanto en deudas como en inversiones?",
+    options: [
+      "El monto inicial que se debe o se invierte, sin importar lo demás.",
+      "El tiempo: entre más tiempo pase sin actuar, mayor es el efecto multiplicador.",
+      "El día del mes exacto en que se hace el pago o el depósito."
+    ],
+    correct: 1,
+    why: "El tiempo es el multiplicador silencioso. Una deuda pequeña con años sin pagar puede superar a una deuda grande pagada rápido, y lo mismo aplica —a tu favor— en una inversión de largo plazo."
+  },
+  {
+    q: "Si tuvieras $200 disponibles cada mes, ¿cuál es la decisión matemáticamente más inteligente si tienes una deuda con interés alto y también quieres invertir?",
+    options: [
+      "Repartir el dinero 50/50 entre invertir y pagar la deuda, siempre, sin excepción.",
+      "Invertir todo el dinero primero, porque el mercado siempre rinde más que cualquier deuda.",
+      "Priorizar liquidar la deuda de interés alto primero, y luego destinar el dinero libre a invertir."
+    ],
+    correct: 2,
+    why: "Si tu deuda tiene una tasa del 20-30% anual y tu inversión promedio rinde 7-10% anual, matemáticamente pierdes dinero neto si inviertes antes de liquidar esa deuda cara."
+  }
+];
+
+const letters = ["A", "B", "C"];
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+const qnum = document.getElementById('qnum');
+const qtext = document.getElementById('qtext');
+const optionsEl = document.getElementById('options');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const meterFill = document.getElementById('meterFill');
+const meterLabel = document.getElementById('meterLabel');
+
+function answeredCount(){
+  return answers.filter(a => a !== null).length;
+}
+
+function renderQuestion(){
+  const item = questions[current];
+  qnum.textContent = `PREGUNTA ${current + 1} DE ${questions.length}`;
+  qtext.textContent = item.q;
+  optionsEl.innerHTML = "";
+
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectOption(i));
+    optionsEl.appendChild(btn);
+  });
+
+  prevBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
+  nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado' : 'Siguiente';
+  nextBtn.disabled = answers[current] === null;
+
+  const pct = (answeredCount() / questions.length) * 100;
+  meterFill.style.width = pct + '%';
+  meterLabel.innerHTML = `<b>${answeredCount()}</b>/${questions.length}`;
+}
+
+function selectOption(i){
+  answers[current] = i;
+  renderQuestion();
+}
+
+nextBtn.addEventListener('click', () => {
+  if (current < questions.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+prevBtn.addEventListener('click', () => {
+  if (current > 0){
+    current--;
+    renderQuestion();
+  }
+});
+
+function showResult(){
+  const score = answers.reduce((acc, a, i) => acc + (a === questions[i].correct ? 1 : 0), 0);
+
+  document.getElementById('quiz').style.display = 'none';
+  const resultEl = document.getElementById('result');
+  resultEl.style.display = 'block';
+
+  document.getElementById('scoreNum').textContent = score;
+
+  const scoreBlock = document.getElementById('scoreBlock');
+  const levelTag = document.getElementById('levelTag');
+  const levelTitle = document.getElementById('levelTitle');
+  const levelDesc = document.getElementById('levelDesc');
+  const adviceList = document.getElementById('adviceList');
+
+  let stateClass, tag, title, desc, advice;
+
+  if (score <= 2){
+    stateClass = 'state-victim';
+    tag = 'Nivel de riesgo';
+    title = 'Víctima de la Bola de Nieve';
+    desc = 'Estás en zona de peligro real: probablemente estás alimentando deuda sin darte cuenta del ritmo al que crece.';
+    advice = [
+      "Revisa AHORA el estado de cuenta de tu tarjeta y localiza la tasa de interés efectiva ANUAL.",
+      "Calcula cuánto llevas pagado en puros intereses en los últimos 12 meses.",
+      "Deja de usar la tarjeta para gastos nuevos mientras tengas saldo pendiente con interés.",
+      "Aplica el Método Avalancha esta semana: ataca primero la deuda con la tasa más alta.",
+      "Vuelve a ver el Entrenamiento Económico #2 completo, con lápiz y papel en mano."
+    ];
+  } else if (score <= 4){
+    stateClass = 'state-survivor';
+    tag = 'Nivel de riesgo';
+    title = 'Superviviente en Formación';
+    desc = 'Ya entiendes el mecanismo, pero todavía tienes puntos ciegos que te pueden costar caro.';
+    advice = [
+      "Elige tu estrategia formal: Bola de Nieve (motivación) o Avalancha (matemática pura).",
+      "Calcula el costo total de tu deuda si solo pagas el mínimo por 5 años, y compáralo con liquidarla en 12-18 meses.",
+      "Define un monto fijo mensual extra, exclusivamente para atacar capital.",
+      "Antes de invertir, confirma que ninguna deuda tuya tenga una tasa mayor al rendimiento esperado de esa inversión.",
+      "Abre una cuenta de inversión, aunque sea con un aporte pequeño, para construir el hábito."
+    ];
+  } else {
+    stateClass = 'state-master';
+    tag = 'Nivel de riesgo';
+    title = 'Maestro del Interés Compuesto';
+    desc = 'Dominas el concepto. El reto ahora es sostener la disciplina el tiempo suficiente para que trabaje a tu máximo favor.';
+    advice = [
+      "Automatiza tus aportes de inversión mensual: el interés compuesto premia la consistencia.",
+      "Revisa tu portafolio una vez al año, no cada semana.",
+      "Si ya estás libre de deuda cara, aumenta el porcentaje de tus ingresos destinado a inversión.",
+      "Enseña esta fórmula a alguien más: la educación financiera también se multiplica al compartirse.",
+      "Empieza a estudiar tasas reales vs. nominales e interés compuesto ajustado por inflación."
+    ];
+  }
+
+  scoreBlock.className = 'card score-block ' + stateClass;
+  levelTag.textContent = tag;
+  levelTitle.textContent = title;
+  levelDesc.textContent = desc;
+
+  adviceList.innerHTML = "";
+  advice.forEach(a => {
+    const li = document.createElement('li');
+    li.textContent = a;
+    adviceList.appendChild(li);
+  });
+
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = "";
+  questions.forEach((item, i) => {
+    const isCorrect = answers[i] === item.correct;
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `
+      <div class="review-q">
+        <span class="review-flag ${isCorrect ? 'flag-correct' : 'flag-wrong'}">${isCorrect ? 'CORRECTA' : 'INCORRECTA'}</span>
+        <span>${i + 1}. ${item.q}</span>
+      </div>
+      <div class="review-why">Respuesta correcta: <strong>${letters[item.correct]}) ${item.options[item.correct]}</strong><br>${item.why}</div>
+    `;
+    reviewList.appendChild(div);
+  });
+
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestion();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+renderQuestion();
+</script>
+
+</body>
+</html>
